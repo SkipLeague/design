@@ -1,6 +1,7 @@
 import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
-import { CircleUser, House, LogIn, LogOut, Settings } from "lucide-react";
+import { CircleUser, House, LogIn, LogOut, RotateCw, Settings } from "lucide-react";
+import { getHost } from "./host.js";
 import { AppBadge } from "./AppBadge.js";
 import { AppLogo, appGlyphForSlug } from "./AppLogo.js";
 import { SKIPLEAGUE_ACCOUNT_URL, SKIPLEAGUE_APPS, SKIPLEAGUE_HOME_URL, STATUS_DOT } from "./apps.js";
@@ -42,6 +43,7 @@ export function ProfileMenu({ user, currentSlug, apps = SKIPLEAGUE_APPS, enabled
     const visibleApps = enabledSlugs && enabledSlugs.length > 0
         ? apps.filter((a) => a.slug === currentSlug || enabledSlugs.includes(a.slug))
         : apps;
+    const showReload = !!currentSlug && getHost().kind === "skipleague-ios";
     const signedIn = !!(user?.displayName || user?.email);
     // Signed-out menu only when a sign-in handler is supplied — otherwise keep the
     // existing always-signed-in behavior product apps depend on.
@@ -94,7 +96,7 @@ export function ProfileMenu({ user, currentSlug, apps = SKIPLEAGUE_APPS, enabled
                                     const dot = _jsx(StatusDot, { status: a.status });
                                     // The app you're in: light-green highlight, not clickable.
                                     return isCurrent ? (_jsxs("div", { "aria-current": "page", style: { ...appRowStyle, fontWeight: 600, background: "var(--skl-color-current-bg)", color: "var(--skl-color-current-text)", cursor: "default" }, children: [inner, dot] }, a.slug)) : (_jsxs("a", { href: a.url, role: "menuitem", style: appRowStyle, children: [inner, dot] }, a.slug));
-                                })] })), _jsx("div", { style: divider }), accountItem, _jsx("div", { style: divider }), _jsxs("button", { role: "menuitem", onClick: onSignOut, style: { ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }, children: [_jsx(LogOut, { size: 15 }), " Sign out"] })] })) }))] }));
+                                })] })), _jsx("div", { style: divider }), accountItem, showReload && (_jsxs("button", { type: "button", role: "menuitem", onClick: () => window.location.reload(), style: { ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }, children: [_jsx(RotateCw, { size: 15 }), " Reload page"] })), _jsx("div", { style: divider }), _jsxs("button", { role: "menuitem", onClick: onSignOut, style: { ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }, children: [_jsx(LogOut, { size: 15 }), " Sign out"] })] })) }))] }));
 }
 /** A same-origin path like "/" or "/account" (not "//host", which is another site). */
 function isInAppPath(url) {
