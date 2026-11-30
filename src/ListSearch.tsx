@@ -53,7 +53,8 @@ export function ListSearch({
           background: "var(--skl-color-surface)",
           color: "var(--skl-color-text)",
           fontWeight: 500,
-          fontSize: big ? 14.5 : 14,
+          // At least 16px on touch devices, or iOS WebKit zooms the page on focus.
+          fontSize: `max(var(--skl-control-font-size-min, 0px), ${big ? 14.5 : 14}px)`,
           outline: "none",
         }}
       />
