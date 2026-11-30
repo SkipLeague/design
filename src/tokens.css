@@ -8,6 +8,9 @@
   /* Typography */
   --skl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --skl-text-sm: 0.875rem;
+  --skl-control-font-size: var(--skl-text-sm);
+  /* Floor for controls that set their own size. 0 means no floor. */
+  --skl-control-font-size-min: 0px;
   --skl-text-xs: 0.75rem;
   --skl-text-2xs: 0.7rem;
 
@@ -47,4 +50,12 @@
 
   /* Elevation */
   --skl-shadow-menu: 0 12px 32px rgba(2, 6, 23, 0.18);
+}
+
+/* iOS WebKit magnifies small controls when they receive focus. */
+@media (pointer: coarse) {
+  :root {
+    --skl-control-font-size: max(16px, var(--skl-text-sm));
+    --skl-control-font-size-min: 16px;
+  }
 }

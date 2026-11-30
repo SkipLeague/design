@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CircleUser, House, LogIn, LogOut, Settings } from "lucide-react";
+import { CircleUser, House, LogIn, LogOut, RotateCw, Settings } from "lucide-react";
+import { getHost } from "./host.js";
 import { AppBadge } from "./AppBadge.js";
 import { AppLogo, appGlyphForSlug } from "./AppLogo.js";
 import { SKIPLEAGUE_ACCOUNT_URL, SKIPLEAGUE_APPS, SKIPLEAGUE_HOME_URL, STATUS_DOT, type AppLifecycleStatus, type AppLink } from "./apps.js";
@@ -139,6 +140,7 @@ export function ProfileMenu({
       ? apps.filter((a) => a.slug === currentSlug || enabledSlugs.includes(a.slug))
       : apps;
 
+  const showReload = !!currentSlug && getHost().kind === "skipleague-ios";
   const signedIn = !!(user?.displayName || user?.email);
   // Signed-out menu only when a sign-in handler is supplied — otherwise keep the
   // existing always-signed-in behavior product apps depend on.
@@ -297,6 +299,16 @@ export function ProfileMenu({
 
               <div style={divider} />
               {accountItem}
+              {showReload && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => window.location.reload()}
+                  style={{ ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
+                >
+                  <RotateCw size={15} /> Reload page
+                </button>
+              )}
               <div style={divider} />
               <button
                 role="menuitem"

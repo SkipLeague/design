@@ -23,6 +23,24 @@ describe("ProfileMenu", () => {
     expect(within(menu).getByText("SkipLists").closest("a, div")?.querySelector("svg")).toBeTruthy();
   });
 
+  it("offers Reload page in the iOS product menu", () => {
+    const agent = vi.spyOn(window.navigator, "userAgent", "get");
+    try {
+      agent.mockReturnValue("Mozilla/5.0");
+      const { unmount } = render(<ProfileMenu user={user} currentSlug="skiplists" apps={apps} onSignOut={() => {}} />);
+      fireEvent.click(screen.getByRole("button", { name: "Account" }));
+      expect(screen.queryByRole("menuitem", { name: "Reload page" })).toBeNull();
+      unmount();
+
+      agent.mockReturnValue("Mozilla/5.0 SkipLeagueApp/0.3.0 (host 1)");
+      render(<ProfileMenu user={user} currentSlug="skiplists" apps={apps} onSignOut={() => {}} />);
+      fireEvent.click(screen.getByRole("button", { name: "Account" }));
+      expect(screen.getByRole("menuitem", { name: "Reload page" })).toBeVisible();
+    } finally {
+      agent.mockRestore();
+    }
+  });
+
   it("fires onSignOut from the menu", () => {
     const onSignOut = vi.fn();
     render(<ProfileMenu user={user} currentSlug="skiplists" apps={apps} onSignOut={onSignOut} />);
