@@ -10,7 +10,8 @@ export type AppGlyph =
   | "today"
   | "guide"
   | "flow"
-  | "contacts";
+  | "contacts"
+  | "calendar";
 
 /** Every app that has a glyph, for slug→glyph resolution and fallbacks. */
 export const APP_GLYPHS: readonly AppGlyph[] = [
@@ -23,6 +24,7 @@ export const APP_GLYPHS: readonly AppGlyph[] = [
   "guide",
   "flow",
   "contacts",
+  "calendar",
 ];
 
 /**
@@ -104,6 +106,21 @@ function glyphPaths(app: AppGlyph, color: string): ReactNode {
           <path d="M19.4 12h2.2" />
           <path d="M6.2 17.8l-1.6 1.6" />
           <path d="M17.8 6.2l1.6-1.6" />
+        </>
+      );
+    case "calendar":
+      // Calendar page: binding rings, header rule, and a few filled days.
+      return (
+        <>
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2.2" />
+          <path d="M3.5 9.6h17" />
+          <path d="M8 3v4" />
+          <path d="M16 3v4" />
+          <circle cx="8" cy="13.6" r="1.05" fill={color} stroke="none" />
+          <circle cx="12" cy="13.6" r="1.05" fill={color} stroke="none" />
+          <circle cx="16" cy="13.6" r="1.05" fill={color} stroke="none" />
+          <circle cx="8" cy="17.2" r="1.05" fill={color} stroke="none" />
+          <circle cx="12" cy="17.2" r="1.05" fill={color} stroke="none" />
         </>
       );
     case "guide":
