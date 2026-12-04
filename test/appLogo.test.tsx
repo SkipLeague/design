@@ -8,6 +8,7 @@ describe("appGlyphForSlug", () => {
     expect(appGlyphForSlug("skiplists")).toBe("lists");
     expect(appGlyphForSlug("skipracquetball")).toBe("racquetball");
     expect(appGlyphForSlug("SkipGifts")).toBe("gifts"); // case-insensitive
+    expect(appGlyphForSlug("skipcalendar")).toBe("calendar");
   });
 
   it("returns null for slugs with no glyph", () => {
