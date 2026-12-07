@@ -109,18 +109,15 @@ function glyphPaths(app: AppGlyph, color: string): ReactNode {
         </>
       );
     case "calendar":
-      // Calendar page: binding rings, header rule, and a few filled days.
+      // Calendar page: binding rings, header rule, and one marked day. One solid
+      // day rather than a grid of dots, which blur together at top-bar size.
       return (
         <>
           <rect x="3.5" y="5" width="17" height="15.5" rx="2.2" />
           <path d="M3.5 9.6h17" />
           <path d="M8 3v4" />
           <path d="M16 3v4" />
-          <circle cx="8" cy="13.6" r="1.05" fill={color} stroke="none" />
-          <circle cx="12" cy="13.6" r="1.05" fill={color} stroke="none" />
-          <circle cx="16" cy="13.6" r="1.05" fill={color} stroke="none" />
-          <circle cx="8" cy="17.2" r="1.05" fill={color} stroke="none" />
-          <circle cx="12" cy="17.2" r="1.05" fill={color} stroke="none" />
+          <rect x="12.6" y="12.6" width="4.6" height="4.6" rx="1.2" fill={color} stroke="none" />
         </>
       );
     case "guide":

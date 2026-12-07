@@ -46,8 +46,9 @@ function glyphPaths(app, color) {
             // Sun = "today" / the day.
             return (_jsxs(_Fragment, { children: [_jsx("circle", { cx: "12", cy: "12", r: "4" }), _jsx("path", { d: "M12 2.4v2.2" }), _jsx("path", { d: "M12 19.4v2.2" }), _jsx("path", { d: "M4.6 4.6l1.6 1.6" }), _jsx("path", { d: "M17.8 17.8l1.6 1.6" }), _jsx("path", { d: "M2.4 12h2.2" }), _jsx("path", { d: "M19.4 12h2.2" }), _jsx("path", { d: "M6.2 17.8l-1.6 1.6" }), _jsx("path", { d: "M17.8 6.2l1.6-1.6" })] }));
         case "calendar":
-            // Calendar page: binding rings, header rule, and a few filled days.
-            return (_jsxs(_Fragment, { children: [_jsx("rect", { x: "3.5", y: "5", width: "17", height: "15.5", rx: "2.2" }), _jsx("path", { d: "M3.5 9.6h17" }), _jsx("path", { d: "M8 3v4" }), _jsx("path", { d: "M16 3v4" }), _jsx("circle", { cx: "8", cy: "13.6", r: "1.05", fill: color, stroke: "none" }), _jsx("circle", { cx: "12", cy: "13.6", r: "1.05", fill: color, stroke: "none" }), _jsx("circle", { cx: "16", cy: "13.6", r: "1.05", fill: color, stroke: "none" }), _jsx("circle", { cx: "8", cy: "17.2", r: "1.05", fill: color, stroke: "none" }), _jsx("circle", { cx: "12", cy: "17.2", r: "1.05", fill: color, stroke: "none" })] }));
+            // Calendar page: binding rings, header rule, and one marked day. One solid
+            // day rather than a grid of dots, which blur together at top-bar size.
+            return (_jsxs(_Fragment, { children: [_jsx("rect", { x: "3.5", y: "5", width: "17", height: "15.5", rx: "2.2" }), _jsx("path", { d: "M3.5 9.6h17" }), _jsx("path", { d: "M8 3v4" }), _jsx("path", { d: "M16 3v4" }), _jsx("rect", { x: "12.6", y: "12.6", width: "4.6", height: "4.6", rx: "1.2", fill: color, stroke: "none" })] }));
         case "guide":
             // Folded map.
             return (_jsxs(_Fragment, { children: [_jsx("path", { d: "M9 4L3 6.4v13.6L9 17.6l6 2.4 6-2.4V6L15 8.4z" }), _jsx("path", { d: "M9 4v13.6" }), _jsx("path", { d: "M15 8.4V20" })] }));
