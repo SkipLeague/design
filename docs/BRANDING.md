@@ -16,7 +16,7 @@ new image is approved and replaces the source (see
 | Mark | Identifies | Component |
 | --- | --- | --- |
 | SkipLeague parent logo | SkipLeague itself: the parent website, the iSkip app, shared ecosystem moments (sign-in, onboarding, splash) | `SkipLeagueLogo` |
-| Product glyph | One product: Lists, Racquetball, Trips, Gifts, Reading, Today, Guide, Flow, Contacts | `AppLogo` (and `AppBadge` as the letter fallback) |
+| Product glyph | One product: Lists, Racquetball, Trips, Gifts, Reading, Today, Guide, Flow, Contacts, Calendar, Prints | `AppLogo` (and `AppBadge` as the letter fallback) |
 
 The parent logo never replaces a product glyph, and products do not get a
 "parent" slug. Use the parent logo where the subject is SkipLeague as a whole,

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 
 /** A SkipLeague app's logo glyph (monoline, drawn on the brand tile). */
 export type AppGlyph =
@@ -11,7 +11,8 @@ export type AppGlyph =
   | "guide"
   | "flow"
   | "contacts"
-  | "calendar";
+  | "calendar"
+  | "prints";
 
 /** Every app that has a glyph, for slug→glyph resolution and fallbacks. */
 export const APP_GLYPHS: readonly AppGlyph[] = [
@@ -25,6 +26,7 @@ export const APP_GLYPHS: readonly AppGlyph[] = [
   "flow",
   "contacts",
   "calendar",
+  "prints",
 ];
 
 /**
@@ -37,11 +39,35 @@ export function appGlyphForSlug(slug: string): AppGlyph | null {
   return (APP_GLYPHS as readonly string[]).includes(key) ? (key as AppGlyph) : null;
 }
 
+/** Line weight for most glyphs, in the 24×24 grid. */
+const STROKE = 2.2;
+
+/**
+ * Glyphs with small interior detail take a thinner line. At the regular weight
+ * their gaps (the contact's face, the gift bow, the suitcase clasps) fill in.
+ */
+const FINE_STROKE = 1.7;
+const FINE_GLYPHS: ReadonlySet<AppGlyph> = new Set<AppGlyph>([
+  "calendar",
+  "contacts",
+  "gifts",
+  "prints",
+  "trips",
+]);
+
+// SkipPrints is the one glyph with color inside it. The cube faces stay darker
+// than brand mint on purpose: white edges on mint are only 1.5:1.
+const PRINTS_FACE_LIGHT = "#2ba596"; // 3:1 with the white edges
+const PRINTS_FACE_DARK = "#0a4f49"; // 9.4:1 with the white edges
+const PRINTS_FILAMENT = "#5eead4"; // --skl-color-brand-bright
+
 // Exact 24×24 glyph paths (design_handoff_app_glyphs — the finalized round that
 // fixed racquetball, trips, and flow and added the guide mark). `color` only
 // matters for filled sub-shapes (e.g. the racquetball ball), which are filled
-// rather than stroked.
-function glyphPaths(app: AppGlyph, color: string): ReactNode {
+// rather than stroked. `gradientId` must be unique per rendered logo: two logos on
+// one page sharing an id would resolve to whichever came first, and lose the fill
+// if that one is hidden or removed.
+function glyphPaths(app: AppGlyph, color: string, gradientId: string): ReactNode {
   switch (app) {
     case "lists":
       // Checklist ticks.
@@ -54,15 +80,16 @@ function glyphPaths(app: AppGlyph, color: string): ReactNode {
         </>
       );
     case "racquetball":
-      // Racquet (teardrop head + handle rotated 40°) with a filled ball.
+      // Racquet (teardrop head + handle rotated 40°) with a filled ball. Placed by
+      // eye: centering its outer edges pushes the ball into the tile's corner.
       return (
-        <>
+        <g transform="translate(.4 .4)">
           <g transform="rotate(40 10 9)">
             <path d="M10 3C13.2 3 14.8 5.6 14.8 8.4C14.8 11.4 12.6 13.6 10 15.6C7.4 13.6 5.2 11.4 5.2 8.4C5.2 5.6 6.8 3 10 3Z" />
             <path d="M10 15.6L10 21" />
           </g>
           <circle cx="17.8" cy="17" r="2.3" fill={color} stroke="none" />
-        </>
+        </g>
       );
     case "trips":
       // Hard-shell suitcase: top handle and two clasps on the body.
@@ -70,20 +97,20 @@ function glyphPaths(app: AppGlyph, color: string): ReactNode {
         <>
           <rect x="3.5" y="8" width="17" height="11.5" rx="2.2" />
           <path d="M8.5 8V6.2a1.6 1.6 0 0 1 1.6-1.6h3.8a1.6 1.6 0 0 1 1.6 1.6V8" />
-          <path d="M9.5 12.4h1.8" />
-          <path d="M12.7 12.4h1.8" />
+          <path d="M8 12.6h1.6" />
+          <path d="M14.4 12.6h1.6" />
         </>
       );
     case "gifts":
-      // Gift box: body, lid band, vertical ribbon, and a two-loop bow.
+      // Gift box: body, lid band, vertical ribbon, and a bow with two open loops.
       return (
-        <>
+        <g transform="translate(0 -.2)">
           <path d="M4 11h16v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
           <path d="M3 7.5h18v3.5H3z" />
           <path d="M12 7.5v13" />
-          <path d="M12 7.5C11 5.2 7.6 4.6 7.6 6.5C7.6 7.7 9.7 8 12 7.5z" />
-          <path d="M12 7.5C13 5.2 16.4 4.6 16.4 6.5C16.4 7.7 14.3 8 12 7.5z" />
-        </>
+          <path d="M12 7.5C11.2 4.6 9.6 3.2 8.1 3.6C6.3 4.1 6.6 7.5 9 7.5z" />
+          <path d="M12 7.5C12.8 4.6 14.4 3.2 15.9 3.6C17.7 4.1 17.4 7.5 15 7.5z" />
+        </g>
       );
     case "reading":
       // Open book: two pages meeting at a center spine.
@@ -154,6 +181,37 @@ function glyphPaths(app: AppGlyph, color: string): ReactNode {
           <path d="M13 15.5h3" />
         </>
       );
+    case "prints":
+      // 3D printer finishing a cube: the filament leaves the nozzle mint and has
+      // turned white by the time it is the cube's back edge. Draw order matters:
+      // faces first, so the edges cover their borders.
+      return (
+        <>
+          <defs>
+            <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="12" y1="6" x2="6.2" y2="11">
+              <stop offset=".15" stopColor={PRINTS_FILAMENT} />
+              <stop offset="1" stopColor={color} />
+            </linearGradient>
+          </defs>
+          <path d="M5.5 11.45L12 14.7V21.3L5.5 18.05z" fill={PRINTS_FACE_LIGHT} stroke="none" />
+          <path d="M18.5 11.45L12 14.7V21.3L18.5 18.05z" fill={PRINTS_FACE_DARK} stroke="none" />
+          <path d="M5.5 11.45V18.05L12 21.3L18.5 18.05V11.45L14.34 9.37" strokeLinecap="butt" />
+          <path d="M5.5 11.45L12 14.7L18.5 11.45" />
+          <path d="M12 14.7V21.3" />
+          <path
+            d="M12 6C12 8.1 11.5 8.45 8.75 9.83L5.5 11.45"
+            stroke={`url(#${gradientId})`}
+            strokeLinecap="butt"
+          />
+          <path d="M5.5 11.45v.01" />
+          <g fill={color} stroke="none">
+            <rect x="8.4" y="1.6" width="7.2" height="2.7" rx=".8" />
+            <rect x="1.8" y="2.15" width="5.8" height="1.6" rx=".8" />
+            <rect x="16.4" y="2.15" width="5.8" height="1.6" rx=".8" />
+            <path d="M10.2 4.75h3.6l-.45.8a.5.5 0 0 1-.45.25h-1.8a.5.5 0 0 1-.45-.25z" />
+          </g>
+        </>
+      );
   }
 }
 
@@ -173,6 +231,8 @@ export function AppLogo({
   bg?: string;
   glyph?: string;
 }) {
+  // useId output contains ":" (React 18), which is not safe inside url(#...).
+  const gradientId = `skl-filament-${useId().replace(/[^\w-]/g, "")}`;
   const inner = Math.round(size * 0.84);
   const style: CSSProperties = {
     display: "inline-flex",
@@ -193,11 +253,11 @@ export function AppLogo({
         viewBox="0 0 24 24"
         fill="none"
         stroke={glyph}
-        strokeWidth={2.2}
+        strokeWidth={FINE_GLYPHS.has(app) ? FINE_STROKE : STROKE}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {glyphPaths(app, glyph)}
+        {glyphPaths(app, glyph, gradientId)}
       </svg>
     </span>
   );
