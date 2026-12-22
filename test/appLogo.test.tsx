@@ -9,6 +9,7 @@ describe("appGlyphForSlug", () => {
     expect(appGlyphForSlug("skipracquetball")).toBe("racquetball");
     expect(appGlyphForSlug("SkipGifts")).toBe("gifts"); // case-insensitive
     expect(appGlyphForSlug("skipcalendar")).toBe("calendar");
+    expect(appGlyphForSlug("skipprints")).toBe("prints");
   });
 
   it("returns null for slugs with no glyph", () => {
@@ -31,5 +32,33 @@ describe("AppLogo", () => {
     const badge = container.firstElementChild as HTMLElement;
     expect(badge.style.width).toBe("48px");
     expect(badge.style.height).toBe("48px");
+  });
+
+  it("uses the thinner line only for the detailed glyphs", () => {
+    const thin: string[] = [];
+    for (const app of APP_GLYPHS) {
+      const { container, unmount } = render(<AppLogo app={app} />);
+      const width = container.querySelector("svg")!.getAttribute("stroke-width");
+      if (width === "1.7") thin.push(app);
+      else expect(width).toBe("2.2");
+      unmount();
+    }
+    expect(thin.sort()).toEqual(["calendar", "contacts", "gifts", "prints", "trips"]);
+  });
+
+  it("gives each SkipPrints logo its own filament gradient", () => {
+    const { container } = render(
+      <>
+        <AppLogo app="prints" />
+        <AppLogo app="prints" />
+      </>
+    );
+    const ids = [...container.querySelectorAll("linearGradient")].map((g) => g.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) {
+      expect(id).toMatch(/^[\w-]+$/);
+      expect(container.querySelector(`path[stroke="url(#${id})"]`)).toBeInTheDocument();
+    }
   });
 });
