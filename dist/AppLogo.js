@@ -13,6 +13,11 @@ export const APP_GLYPHS = [
     "contacts",
     "calendar",
     "prints",
+    "home",
+    "support",
+    "task",
+    "hub",
+    "yesterday",
 ];
 /**
  * Resolve a platform app slug (e.g. `"skipracquetball"`) to its {@link AppGlyph}
@@ -27,14 +32,18 @@ export function appGlyphForSlug(slug) {
 const STROKE = 2.2;
 /**
  * Glyphs with small interior detail take a thinner line. At the regular weight
- * their gaps (the contact's face, the gift bow, the suitcase clasps) fill in.
+ * their gaps (the contact's face, the gift bow, the suitcase clasps, the hub's
+ * spokes) fill in.
  */
 const FINE_STROKE = 1.7;
 const FINE_GLYPHS = new Set([
     "calendar",
     "contacts",
     "gifts",
+    "home",
+    "hub",
     "prints",
+    "task",
     "trips",
 ]);
 // SkipPrints is the one glyph with color inside it. The cube faces stay darker
@@ -91,6 +100,24 @@ function glyphPaths(app, color, gradientId) {
             // turned white by the time it is the cube's back edge. Draw order matters:
             // faces first, so the edges cover their borders.
             return (_jsxs(_Fragment, { children: [_jsx("defs", { children: _jsxs("linearGradient", { id: gradientId, gradientUnits: "userSpaceOnUse", x1: "12", y1: "6", x2: "6.2", y2: "11", children: [_jsx("stop", { offset: ".15", stopColor: PRINTS_FILAMENT }), _jsx("stop", { offset: "1", stopColor: color })] }) }), _jsx("path", { d: "M5.5 11.45L12 14.7V21.3L5.5 18.05z", fill: PRINTS_FACE_LIGHT, stroke: "none" }), _jsx("path", { d: "M18.5 11.45L12 14.7V21.3L18.5 18.05z", fill: PRINTS_FACE_DARK, stroke: "none" }), _jsx("path", { d: "M5.5 11.45V18.05L12 21.3L18.5 18.05V11.45L14.34 9.37", strokeLinecap: "butt" }), _jsx("path", { d: "M5.5 11.45L12 14.7L18.5 11.45" }), _jsx("path", { d: "M12 14.7V21.3" }), _jsx("path", { d: "M12 6C12 8.1 11.5 8.45 8.75 9.83L5.5 11.45", stroke: `url(#${gradientId})`, strokeLinecap: "butt" }), _jsx("path", { d: "M5.5 11.45v.01" }), _jsxs("g", { fill: color, stroke: "none", children: [_jsx("rect", { x: "8.4", y: "1.6", width: "7.2", height: "2.7", rx: ".8" }), _jsx("rect", { x: "1.8", y: "2.15", width: "5.8", height: "1.6", rx: ".8" }), _jsx("rect", { x: "16.4", y: "2.15", width: "5.8", height: "1.6", rx: ".8" }), _jsx("path", { d: "M10.2 4.75h3.6l-.45.8a.5.5 0 0 1-.45.25h-1.8a.5.5 0 0 1-.45-.25z" })] })] }));
+        case "home":
+            // Roof over shelves: a home and what is kept in it. The roof overhangs the
+            // body and does not touch it.
+            return (_jsxs(_Fragment, { children: [_jsx("path", { d: "M3 10.2L12 3.4l9 6.8" }), _jsx("rect", { x: "5.5", y: "11", width: "13", height: "9.5", rx: "1.6" }), _jsx("path", { d: "M5.5 15.7h13" }), _jsx("path", { d: "M12 11v9.5" })] }));
+        case "support":
+            // Question mark in a circle. The dot is a zero-length round-capped stroke.
+            return (_jsxs(_Fragment, { children: [_jsx("circle", { cx: "12", cy: "12", r: "8.8" }), _jsx("path", { d: "M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1.1-1.5 2.1" }), _jsx("path", { d: "M12 17.2v.01" })] }));
+        case "task":
+            // Clipboard with a check. The board's outline is open behind the clip.
+            return (_jsxs(_Fragment, { children: [_jsx("path", { d: "M9 5H7a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" }), _jsx("rect", { x: "9", y: "3", width: "6", height: "3.8", rx: "1.4" }), _jsx("path", { d: "M8.8 13.6l2.2 2.2 4.2-4.4" })] }));
+        case "hub":
+            // Hub and spokes: one center with six apps around it. The outer dots are
+            // filled, so they hold at top-bar size where six small rings would close up.
+            return (_jsxs(_Fragment, { children: [_jsx("circle", { cx: "12", cy: "12", r: "2.8" }), _jsx("path", { d: "M12 9.2V5.4" }), _jsx("path", { d: "M14.4 10.6l3.3-1.9" }), _jsx("path", { d: "M14.4 13.4l3.3 1.9" }), _jsx("path", { d: "M12 14.8v3.8" }), _jsx("path", { d: "M9.6 13.4l-3.3 1.9" }), _jsx("path", { d: "M9.6 10.6L6.3 8.7" }), _jsxs("g", { fill: color, stroke: "none", children: [_jsx("circle", { cx: "12", cy: "3.6", r: "1.7" }), _jsx("circle", { cx: "19.3", cy: "7.8", r: "1.7" }), _jsx("circle", { cx: "19.3", cy: "16.2", r: "1.7" }), _jsx("circle", { cx: "12", cy: "20.4", r: "1.7" }), _jsx("circle", { cx: "4.7", cy: "16.2", r: "1.7" }), _jsx("circle", { cx: "4.7", cy: "7.8", r: "1.7" })] })] }));
+        case "yesterday":
+            // Setting sun: the SkipToday sun half below the horizon, with one line of
+            // reflection under it.
+            return (_jsxs(_Fragment, { children: [_jsx("path", { d: "M2.8 16.5h18.4" }), _jsx("path", { d: "M7.4 16.5a4.6 4.6 0 0 1 9.2 0" }), _jsx("path", { d: "M12 6v2.4" }), _jsx("path", { d: "M5 9.5l1.7 1.7" }), _jsx("path", { d: "M19 9.5l-1.7 1.7" }), _jsx("path", { d: "M8 20.3h8" })] }));
     }
 }
 /**

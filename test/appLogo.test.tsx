@@ -10,6 +10,11 @@ describe("appGlyphForSlug", () => {
     expect(appGlyphForSlug("SkipGifts")).toBe("gifts"); // case-insensitive
     expect(appGlyphForSlug("skipcalendar")).toBe("calendar");
     expect(appGlyphForSlug("skipprints")).toBe("prints");
+    expect(appGlyphForSlug("skiphome")).toBe("home");
+    expect(appGlyphForSlug("skipsupport")).toBe("support");
+    expect(appGlyphForSlug("skiptask")).toBe("task");
+    expect(appGlyphForSlug("skiphub")).toBe("hub");
+    expect(appGlyphForSlug("skipyesterday")).toBe("yesterday");
   });
 
   it("returns null for slugs with no glyph", () => {
@@ -23,6 +28,14 @@ describe("AppLogo", () => {
     for (const app of APP_GLYPHS) {
       const { container, unmount } = render(<AppLogo app={app} />);
       expect(container.querySelector("svg")).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it("draws something for every registered app", () => {
+    for (const app of APP_GLYPHS) {
+      const { container, unmount } = render(<AppLogo app={app} />);
+      expect(container.querySelectorAll("svg path, svg rect, svg circle").length).toBeGreaterThan(0);
       unmount();
     }
   });
@@ -43,7 +56,7 @@ describe("AppLogo", () => {
       else expect(width).toBe("2.2");
       unmount();
     }
-    expect(thin.sort()).toEqual(["calendar", "contacts", "gifts", "prints", "trips"]);
+    expect(thin.sort()).toEqual(["calendar", "contacts", "gifts", "home", "hub", "prints", "task", "trips"]);
   });
 
   it("gives each SkipPrints logo its own filament gradient", () => {

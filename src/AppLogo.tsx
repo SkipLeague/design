@@ -12,7 +12,12 @@ export type AppGlyph =
   | "flow"
   | "contacts"
   | "calendar"
-  | "prints";
+  | "prints"
+  | "home"
+  | "support"
+  | "task"
+  | "hub"
+  | "yesterday";
 
 /** Every app that has a glyph, for slug→glyph resolution and fallbacks. */
 export const APP_GLYPHS: readonly AppGlyph[] = [
@@ -27,6 +32,11 @@ export const APP_GLYPHS: readonly AppGlyph[] = [
   "contacts",
   "calendar",
   "prints",
+  "home",
+  "support",
+  "task",
+  "hub",
+  "yesterday",
 ];
 
 /**
@@ -44,14 +54,18 @@ const STROKE = 2.2;
 
 /**
  * Glyphs with small interior detail take a thinner line. At the regular weight
- * their gaps (the contact's face, the gift bow, the suitcase clasps) fill in.
+ * their gaps (the contact's face, the gift bow, the suitcase clasps, the hub's
+ * spokes) fill in.
  */
 const FINE_STROKE = 1.7;
 const FINE_GLYPHS: ReadonlySet<AppGlyph> = new Set<AppGlyph>([
   "calendar",
   "contacts",
   "gifts",
+  "home",
+  "hub",
   "prints",
+  "task",
   "trips",
 ]);
 
@@ -210,6 +224,70 @@ function glyphPaths(app: AppGlyph, color: string, gradientId: string): ReactNode
             <rect x="16.4" y="2.15" width="5.8" height="1.6" rx=".8" />
             <path d="M10.2 4.75h3.6l-.45.8a.5.5 0 0 1-.45.25h-1.8a.5.5 0 0 1-.45-.25z" />
           </g>
+        </>
+      );
+    case "home":
+      // Roof over shelves: a home and what is kept in it. The roof overhangs the
+      // body and does not touch it.
+      return (
+        <>
+          <path d="M3 10.2L12 3.4l9 6.8" />
+          <rect x="5.5" y="11" width="13" height="9.5" rx="1.6" />
+          <path d="M5.5 15.7h13" />
+          <path d="M12 11v9.5" />
+        </>
+      );
+    case "support":
+      // Question mark in a circle. The dot is a zero-length round-capped stroke.
+      return (
+        <>
+          <circle cx="12" cy="12" r="8.8" />
+          <path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1.1-1.5 2.1" />
+          <path d="M12 17.2v.01" />
+        </>
+      );
+    case "task":
+      // Clipboard with a check. The board's outline is open behind the clip.
+      return (
+        <>
+          <path d="M9 5H7a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="3.8" rx="1.4" />
+          <path d="M8.8 13.6l2.2 2.2 4.2-4.4" />
+        </>
+      );
+    case "hub":
+      // Hub and spokes: one center with six apps around it. The outer dots are
+      // filled, so they hold at top-bar size where six small rings would close up.
+      return (
+        <>
+          <circle cx="12" cy="12" r="2.8" />
+          <path d="M12 9.2V5.4" />
+          <path d="M14.4 10.6l3.3-1.9" />
+          <path d="M14.4 13.4l3.3 1.9" />
+          <path d="M12 14.8v3.8" />
+          <path d="M9.6 13.4l-3.3 1.9" />
+          <path d="M9.6 10.6L6.3 8.7" />
+          <g fill={color} stroke="none">
+            <circle cx="12" cy="3.6" r="1.7" />
+            <circle cx="19.3" cy="7.8" r="1.7" />
+            <circle cx="19.3" cy="16.2" r="1.7" />
+            <circle cx="12" cy="20.4" r="1.7" />
+            <circle cx="4.7" cy="16.2" r="1.7" />
+            <circle cx="4.7" cy="7.8" r="1.7" />
+          </g>
+        </>
+      );
+    case "yesterday":
+      // Setting sun: the SkipToday sun half below the horizon, with one line of
+      // reflection under it.
+      return (
+        <>
+          <path d="M2.8 16.5h18.4" />
+          <path d="M7.4 16.5a4.6 4.6 0 0 1 9.2 0" />
+          <path d="M12 6v2.4" />
+          <path d="M5 9.5l1.7 1.7" />
+          <path d="M19 9.5l-1.7 1.7" />
+          <path d="M8 20.3h8" />
         </>
       );
   }
