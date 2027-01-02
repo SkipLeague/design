@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CircleUser, House, LogIn, LogOut, RotateCw, Settings } from "lucide-react";
 import { getHost } from "./host.js";
-import { AppBadge } from "./AppBadge.js";
-import { AppLogo, appGlyphForSlug } from "./AppLogo.js";
-import { SKIPLEAGUE_ACCOUNT_URL, SKIPLEAGUE_APPS, SKIPLEAGUE_HOME_URL, STATUS_DOT, type AppLifecycleStatus, type AppLink } from "./apps.js";
+import { platformAppOrder, useSavedOrder, type AppOrderStore } from "./appOrder.js";
+import { AppSwitcher, ownWidth } from "./AppSwitcher.js";
+import { SKIPLEAGUE_ACCOUNT_URL, SKIPLEAGUE_APPS, SKIPLEAGUE_HOME_URL, type AppLink } from "./apps.js";
 
 export interface ProfileMenuUser {
   displayName?: string | null;
@@ -84,14 +84,21 @@ export interface ProfileMenuProps {
    * button matches its 34px action buttons.
    */
   size?: number;
+  /**
+   * Where "Edit" saves the person's app order. Defaults to their SkipLeague
+   * account, so every app and device shows the same order; products pass nothing.
+   * Edit is hidden when there is no session token to save with (a dev bypass).
+   * Pass `null` to always hide it.
+   */
+  appOrder?: AppOrderStore | null;
 }
 
 /**
  * The canonical SkipLeague account control: a boxed user-icon button that opens
  * a dropdown with the user's name/email, **SkipLeague Home** (the dashboard), an
- * inline **app switcher** (one click to
+ * inline two-column **app switcher** (one click to
  * jump to another SkipLeague app; the current app is highlighted and not
- * clickable), **Manage account**, and **Sign out**. Also covers the platform
+ * clickable; **Edit** rearranges it), **Manage account**, and **Sign out**. Also covers the platform
  * apex via `renderLink` (SPA nav), `accountIsCurrent`, and `onSignIn`
  * (signed-out state).
  *
@@ -112,14 +119,23 @@ export function ProfileMenu({
   onSignIn,
   signInLabel = "Sign in",
   size = 38,
+  appOrder = platformAppOrder,
 }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const dirty = useRef(false);
+  const onDirtyChange = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
   const ref = useRef<HTMLDivElement>(null);
+  const bounds = useMenuBounds(open, ref);
 
   useEffect(() => {
     if (!open) return;
     const onDocClick = (e: MouseEvent) => {
+      // A stray click must not throw away an arrangement: Done or Cancel decides.
+      if (dirty.current) return;
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -132,16 +148,25 @@ export function ProfileMenu({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  useEffect(() => {
+    if (!open) setEditing(false);
+  }, [open]);
+
+  const who = user?.email ?? user?.displayName ?? "";
+  const orderedApps = useSavedOrder(who, apps);
 
   // Show only the apps this user has enabled (always keeping the current app),
   // when the caller passes the user's enabled slugs. Otherwise list every app.
   const visibleApps =
     enabledSlugs && enabledSlugs.length > 0
-      ? apps.filter((a) => a.slug === currentSlug || enabledSlugs.includes(a.slug))
-      : apps;
+      ? orderedApps.filter((a) => a.slug === currentSlug || enabledSlugs.includes(a.slug))
+      : orderedApps;
 
   const showReload = !!currentSlug && getHost().kind === "skipleague-ios";
   const signedIn = !!(user?.displayName || user?.email);
+  const canReorder = open && signedIn && !!appOrder?.available();
+  // Edit mode is a form, not a menu: its tiles are not menu items.
+  const itemRole = editing ? undefined : "menuitem";
   // Signed-out menu only when a sign-in handler is supplied — otherwise keep the
   // existing always-signed-in behavior product apps depend on.
   const showSignedOut = !signedIn && !!onSignIn;
@@ -163,9 +188,9 @@ export function ProfileMenu({
       {accountLabel}
     </div>
   ) : renderLink ? (
-    renderLink({ href: accountUrl, role: "menuitem", style: itemStyle, children: accountLabel })
+    renderLink({ href: accountUrl, role: itemRole, style: itemStyle, children: accountLabel })
   ) : (
-    <a href={accountUrl} role="menuitem" style={itemStyle}>
+    <a href={accountUrl} role={itemRole} style={itemStyle}>
       {accountLabel}
     </a>
   );
@@ -185,9 +210,9 @@ export function ProfileMenu({
         {homeLabel}
       </div>
     ) : renderLink && isInAppPath(homeUrl) ? (
-      renderLink({ href: homeUrl, role: "menuitem", style: itemStyle, children: homeLabel })
+      renderLink({ href: homeUrl, role: itemRole, style: itemStyle, children: homeLabel })
     ) : (
-      <a href={homeUrl} role="menuitem" style={itemStyle}>
+      <a href={homeUrl} role={itemRole} style={itemStyle}>
         {homeLabel}
       </a>
     );
@@ -230,7 +255,11 @@ export function ProfileMenu({
       </button>
 
       {open && (
-        <div role="menu" style={menuStyle}>
+        <div
+          role={editing ? "dialog" : "menu"}
+          aria-label={editing ? "Rearrange apps" : undefined}
+          style={{ ...menuStyle, ...(bounds && { maxWidth: bounds.maxWidth, maxHeight: bounds.maxHeight }) }}
+        >
           {showSignedOut ? (
             <>
               <div style={{ padding: "0.5rem 0.75rem", borderBottom: "1px solid var(--skl-color-border)" }}>
@@ -246,7 +275,7 @@ export function ProfileMenu({
             </>
           ) : (
             <>
-              <div style={{ padding: "0.5rem 0.75rem", borderBottom: "1px solid var(--skl-color-border)" }}>
+              <div style={{ flex: "0 0 auto", padding: "0.5rem 0.75rem", borderBottom: "1px solid var(--skl-color-border)", ...(visibleApps.length > 0 && ownWidth) }}>
                 <div style={{ fontWeight: 600, fontSize: "var(--skl-text-sm)", color: "var(--skl-color-text)" }}>{label}</div>
                 {user?.email && <div style={{ fontSize: "var(--skl-text-xs)", color: "var(--skl-color-text-muted)" }}>{user.email}</div>}
               </div>
@@ -264,37 +293,17 @@ export function ProfileMenu({
               {/* Switcher only when there are apps to switch to — pass apps={[]} to
                   hide it entirely (e.g. dev mode, or a single-app deployment). */}
               {visibleApps.length > 0 && (
-                <>
-                  <div style={switchHeading}>Switch app</div>
-                  {visibleApps.map((a) => {
-                    const isCurrent = a.slug === currentSlug;
-                    // Per-app glyph when one exists; letter badge otherwise.
-                    const glyph = appGlyphForSlug(a.slug);
-                    const inner = (
-                      <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                        {glyph ? <AppLogo app={glyph} size={22} /> : <AppBadge name={a.name} />}
-                        {a.name}
-                      </span>
-                    );
-                    // Status dot, hard right, for anything not yet Live. Live apps get
-                    // none: most users can only reach Live apps, so a dot on every row
-                    // would say nothing. It rides in the row's existing flex gap, so it
-                    // adds no width to the menu.
-                    const dot = <StatusDot status={a.status} />;
-                    // The app you're in: light-green highlight, not clickable.
-                    return isCurrent ? (
-                      <div key={a.slug} aria-current="page" style={{ ...appRowStyle, fontWeight: 600, background: "var(--skl-color-current-bg)", color: "var(--skl-color-current-text)", cursor: "default" }}>
-                        {inner}
-                        {dot}
-                      </div>
-                    ) : (
-                      <a key={a.slug} href={a.url} role="menuitem" style={appRowStyle}>
-                        {inner}
-                        {dot}
-                      </a>
-                    );
-                  })}
-                </>
+                <AppSwitcher
+                  apps={visibleApps}
+                  hostApps={apps}
+                  currentSlug={currentSlug}
+                  who={who}
+                  store={canReorder ? appOrder : null}
+                  editing={editing}
+                  onEditingChange={setEditing}
+                  onDirtyChange={onDirtyChange}
+                  maxWidth={bounds?.maxWidth}
+                />
               )}
 
               <div style={divider} />
@@ -302,7 +311,7 @@ export function ProfileMenu({
               {showReload && (
                 <button
                   type="button"
-                  role="menuitem"
+                  role={itemRole}
                   onClick={() => window.location.reload()}
                   style={{ ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
                 >
@@ -311,7 +320,7 @@ export function ProfileMenu({
               )}
               <div style={divider} />
               <button
-                role="menuitem"
+                role={itemRole}
                 onClick={onSignOut}
                 style={{ ...itemStyle, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
               >
@@ -330,21 +339,58 @@ function isInAppPath(url: string): boolean {
   return url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
 }
 
+/** Kept clear between the menu and the edges of the window, in px. */
+const EDGE_GAP = 8;
+
+/**
+ * How big the open menu may get before it would leave the window: it hangs from
+ * the button's right edge, so that sets both limits. `null` until measured.
+ */
+function useMenuBounds(open: boolean, anchor: { current: HTMLElement | null }) {
+  const [bounds, setBounds] = useState<{ maxWidth: number; maxHeight: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const box = anchor.current?.getBoundingClientRect();
+      if (!box || box.width === 0) return; // not laid out (jsdom)
+      setBounds({
+        maxWidth: Math.max(Math.floor(box.right) - EDGE_GAP, 200),
+        maxHeight: Math.max(Math.floor(window.innerHeight - box.bottom) - MENU_DROP - EDGE_GAP, 240),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, anchor]);
+  return bounds;
+}
+
+const MENU_DROP = 8;
+
 const menuStyle: CSSProperties = {
   position: "absolute",
   right: 0,
-  top: "calc(100% + 8px)",
+  top: `calc(100% + ${MENU_DROP}px)`,
+  // As wide as its widest row and no wider. Only the app list scrolls when the
+  // window is short, so the account actions below it stay in reach; the menu
+  // itself scrolls only if even those do not fit.
+  display: "flex",
+  flexDirection: "column",
+  width: "max-content",
   minWidth: 200,
   background: "var(--skl-color-surface)",
   border: "1px solid var(--skl-color-border)",
   borderRadius: "var(--skl-radius-panel)",
   boxShadow: "var(--skl-shadow-menu)",
-  overflow: "hidden",
+  boxSizing: "border-box",
+  overflowX: "hidden",
+  overflowY: "auto",
   zIndex: 50,
 };
 
 const itemStyle: CSSProperties = {
   display: "flex",
+  flex: "0 0 auto",
   alignItems: "center",
   gap: "0.5rem",
   padding: "0.55rem 0.75rem",
@@ -353,54 +399,8 @@ const itemStyle: CSSProperties = {
   textDecoration: "none",
 };
 
-/**
- * An app row: name hard left, status dot hard right. `space-between` does the work,
- * so the dot costs no extra width — the menu is exactly as wide as it was before.
- */
-const appRowStyle: CSSProperties = {
-  ...itemStyle,
-  justifyContent: "space-between",
-};
-
-/**
- * The lifecycle dot shown at the right edge of an app row. Renders nothing for a Live
- * app (or one whose status the caller didn't supply), so a user who can only reach
- * Live apps — i.e. almost everyone — sees a switcher with no dots at all, unchanged
- * from before. `title` + `aria-label` carry the status in words: at 8px, hue alone is
- * exactly what red-green color blindness loses.
- */
-function StatusDot({ status }: { status?: AppLifecycleStatus }) {
-  if (!status || status === "live") return null;
-  const { color, label } = STATUS_DOT[status];
-  const isOutline = status === "in_development";
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      style={{
-        width: 8,
-        height: 8,
-        borderRadius: 999,
-        flex: "0 0 auto",
-        marginLeft: "0.5rem",
-        background: isOutline ? "transparent" : color,
-        border: isOutline ? `1.5px solid ${color}` : "none",
-      }}
-    />
-  );
-}
-
-const switchHeading: CSSProperties = {
-  padding: "0.5rem 0.75rem 0.25rem",
-  fontSize: "var(--skl-text-2xs)",
-  fontWeight: 600,
-  color: "var(--skl-color-text-faint)",
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
-};
-
 const divider: CSSProperties = {
+  flex: "0 0 auto",
   borderTop: "1px solid var(--skl-color-border)",
   margin: "0.25rem 0",
 };

@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode } from "react";
+import { type AppOrderStore } from "./appOrder.js";
 import { type AppLink } from "./apps.js";
 export interface ProfileMenuUser {
     displayName?: string | null;
@@ -77,16 +78,23 @@ export interface ProfileMenuProps {
      * button matches its 34px action buttons.
      */
     size?: number;
+    /**
+     * Where "Edit" saves the person's app order. Defaults to their SkipLeague
+     * account, so every app and device shows the same order; products pass nothing.
+     * Edit is hidden when there is no session token to save with (a dev bypass).
+     * Pass `null` to always hide it.
+     */
+    appOrder?: AppOrderStore | null;
 }
 /**
  * The canonical SkipLeague account control: a boxed user-icon button that opens
  * a dropdown with the user's name/email, **SkipLeague Home** (the dashboard), an
- * inline **app switcher** (one click to
+ * inline two-column **app switcher** (one click to
  * jump to another SkipLeague app; the current app is highlighted and not
- * clickable), **Manage account**, and **Sign out**. Also covers the platform
+ * clickable; **Edit** rearranges it), **Manage account**, and **Sign out**. Also covers the platform
  * apex via `renderLink` (SPA nav), `accountIsCurrent`, and `onSignIn`
  * (signed-out state).
  *
  * Requires `@skipleague/design/tokens.css` to be imported once at the app root.
  */
-export declare function ProfileMenu({ user, currentSlug, apps, enabledSlugs, accountUrl, homeUrl, homeIsCurrent, onSignOut, tone, renderLink, accountIsCurrent, onSignIn, signInLabel, size, }: ProfileMenuProps): import("react").JSX.Element;
+export declare function ProfileMenu({ user, currentSlug, apps, enabledSlugs, accountUrl, homeUrl, homeIsCurrent, onSignOut, tone, renderLink, accountIsCurrent, onSignIn, signInLabel, size, appOrder, }: ProfileMenuProps): import("react").JSX.Element;

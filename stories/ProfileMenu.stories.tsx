@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import type { AppOrderStore } from "../src/appOrder";
+import type { AppLink } from "../src/apps";
 import { ProfileMenu } from "../src/ProfileMenu";
 
 const apps = [
@@ -51,4 +53,29 @@ export const WithHostButtonPadding: Story = {
       </div>
     ),
   ],
+};
+
+const fleet: AppLink[] = [
+  { slug: "skipracquetball", name: "SkipRacquetball", url: "#", status: "live" },
+  { slug: "skiplists", name: "SkipLists", url: "#", status: "early_access" },
+  { slug: "skiptrips", name: "SkipTrips", url: "#", status: "early_access" },
+  { slug: "skipcalendar", name: "SkipCalendar", url: "#", status: "baking" },
+  { slug: "skipcontacts", name: "SkipContacts", url: "#", status: "baking" },
+  { slug: "skipgifts", name: "SkipGifts", url: "#", status: "baking" },
+  { slug: "skiptoday", name: "SkipToday", url: "#", status: "in_development" },
+  { slug: "skipreading", name: "SkipReading", url: "#", status: "in_development" },
+  { slug: "skipflow", name: "SkipFlow", url: "#", status: "in_development" },
+];
+
+/** Keeps the order in the story only. In a product, Done saves it to the person's account. */
+const storyOrder: AppOrderStore = {
+  available: () => true,
+  save: async (slugs) => slugs ?? fleet.map((a) => a.slug),
+  loadDefault: async () => fleet.map((a) => a.slug),
+};
+
+/** The whole fleet in two columns. Open the menu, then Edit to rearrange it. */
+export const Rearrangeable: Story = {
+  args: { apps: fleet, currentSlug: "skiptrips", appOrder: storyOrder },
+  decorators: [(S) => <div style={{ minHeight: 620 }}>{onDark("#0e2e2a")(S)}</div>],
 };
