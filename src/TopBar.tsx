@@ -74,7 +74,7 @@ export function TopBarWordmark({
 
 type ProfileProps = Pick<
   ProfileMenuProps,
-  "user" | "currentSlug" | "apps" | "enabledSlugs" | "accountUrl" | "homeUrl" | "homeIsCurrent" | "onSignOut" | "renderLink" | "onSignIn"
+  "user" | "currentSlug" | "apps" | "enabledSlugs" | "accountUrl" | "homeUrl" | "homeIsCurrent" | "onSignOut" | "renderLink" | "onSignIn" | "appOrder"
 >;
 
 /** Shared bar surface: size, safe areas, stickiness, scroll shadow. */

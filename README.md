@@ -84,9 +84,27 @@ import { ProfileMenu } from "@skipleague/design";
 />
 ```
 
-The app switcher lists the live SkipLeague apps (`SKIPLEAGUE_APPS`); the current
-app is highlighted light-green and non-clickable. To add an app (e.g. when
-SkipToday/SkipEvolve launch), update `src/apps.ts` — every app's menu follows.
+Pass `apps={appLinksFrom(session.apps)}`: the platform sends each person the apps
+they can reach, already in order, with each app's lifecycle status. A new app
+needs no change here. The current app is highlighted light-green and is not a link.
+
+### App switcher: two columns and Edit (0.24.0)
+
+Apps read left to right, then down, in two columns that are each as wide as their
+own widest app. **Edit** rearranges them by mouse, touch, or keyboard (Space picks
+an app up, the arrow keys move it, Space drops it, Escape puts it back). Done saves
+to the person's SkipLeague account (`PUT <platform>/me/app-order`), so every app
+and device follows. Products pass nothing for this.
+
+- Edit is hidden when there is no session token (a dev bypass) or only one app.
+  `appOrder={null}` always hides it; stories and tests pass their own `AppOrderStore`.
+- The product's origin must be in the platform's `ALLOWED_ORIGINS`, as it must for
+  session renewal. Otherwise Done reports that the order was not saved.
+- **Narrow windows:** padding and gaps tighten first; type and icon sizes never
+  change. When two columns still do not fit, the grid becomes one column. With the
+  12 apps of January 2027 that happens only in edit mode, and only below about
+  350px (checked at 320px: one column; 360px: two).
+- **Short windows:** the app list scrolls and the account actions stay below it.
 
 ## Exports
 

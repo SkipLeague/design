@@ -1,5 +1,6 @@
 export { ProfileMenu } from "./ProfileMenu.js";
 export type { ProfileMenuProps, ProfileMenuUser, ProfileMenuLinkArgs } from "./ProfileMenu.js";
+export type { AppOrderStore } from "./appOrder.js";
 export { AppBadge } from "./AppBadge.js";
 export { AppLauncher } from "./AppLauncher.js";
 export type { AppLauncherProps, AppLauncherApp } from "./AppLauncher.js";

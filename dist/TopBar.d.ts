@@ -25,7 +25,7 @@ export declare function TopBarWordmark({ appName, tone, size, }: {
     tone?: TopBarTone;
     size?: number;
 }): import("react").JSX.Element;
-type ProfileProps = Pick<ProfileMenuProps, "user" | "currentSlug" | "apps" | "enabledSlugs" | "accountUrl" | "homeUrl" | "homeIsCurrent" | "onSignOut" | "renderLink" | "onSignIn">;
+type ProfileProps = Pick<ProfileMenuProps, "user" | "currentSlug" | "apps" | "enabledSlugs" | "accountUrl" | "homeUrl" | "homeIsCurrent" | "onSignOut" | "renderLink" | "onSignIn" | "appOrder">;
 /**
  * The shared SkipLeague app bar (design_handoff_top_bar → design_handoff_desktop_action_bar,
  * then the November 2026 top-bar refresh). Also exported as `DesktopActionBar`.
