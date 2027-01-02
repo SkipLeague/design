@@ -6,7 +6,7 @@
  * only writes it, and remembers what was just saved until the host page next
  * loads its session (products hold the app list they got at page load).
  */
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { getAccessToken, getPlatformUrl, renew } from "./session.js";
 async function request(init) {
     const send = (token) => fetch(`${getPlatformUrl()}/me/app-order`, {
@@ -61,7 +61,16 @@ export function rememberSavedOrder(who, hostApps, slugs) {
 /** The host's apps, in the order saved on this page if there is a newer one. */
 export function useSavedOrder(who, hostApps) {
     const current = useSyncExternalStore(subscribe, () => saved, () => null);
-    if (!current || current.who !== who || current.replaces !== signature(hostApps))
-        return hostApps;
-    return arrangeApps(hostApps, current.slugs);
+    const mine = current?.who === who ? current : null;
+    const shown = signature(hostApps);
+    // The host now sends the saved order itself, so this has done its job. Kept, it
+    // would come back if another device later returned to the order it replaced.
+    const caughtUp = !!mine && mine.replaces !== shown && signature(arrangeApps(hostApps, mine.slugs)) === shown;
+    useEffect(() => {
+        if (!caughtUp || saved !== mine)
+            return;
+        saved = null;
+        listeners.forEach((listener) => listener());
+    }, [caughtUp, mine]);
+    return mine && mine.replaces === shown ? arrangeApps(hostApps, mine.slugs) : hostApps;
 }
